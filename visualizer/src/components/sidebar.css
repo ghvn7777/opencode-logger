@@ -1,0 +1,166 @@
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  border-right: var(--border-strong);
+  background: var(--md-cloud);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-collapsed {
+  width: 40px;
+  min-width: 40px;
+  align-items: center;
+  padding-top: var(--space-sm);
+}
+
+.sidebar-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--md-slate);
+  padding: 4px;
+  line-height: 1;
+}
+
+.sidebar-toggle:hover {
+  color: var(--md-ink);
+}
+
+/* Sections */
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-turns-section {
+  flex: 1;
+  border-top: var(--border-strong);
+}
+
+.sidebar-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
+  border-bottom: 1px solid var(--md-graphite);
+  flex-shrink: 0;
+}
+
+.sidebar-section-title {
+  font-size: var(--font-tiny);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-section-count {
+  font-size: var(--font-tiny);
+  background: var(--md-fog);
+  padding: 0 6px;
+  border-radius: var(--radius-micro);
+  border: 1px solid var(--md-graphite);
+}
+
+/* File list */
+.sidebar-files {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.sidebar-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-xs) var(--space-md);
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition-quick);
+  font-size: var(--font-tiny);
+}
+
+.sidebar-file-item:hover {
+  background: var(--md-fog);
+}
+
+.sidebar-file-item.active {
+  background: var(--md-soft-blue);
+}
+
+.sidebar-file-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-file-size {
+  color: var(--md-slate);
+  flex-shrink: 0;
+}
+
+/* Turn list */
+.sidebar-turns {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-turn-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: var(--space-xs) var(--space-md);
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all var(--transition-quick);
+}
+
+.sidebar-turn-item:hover {
+  background: var(--md-fog);
+}
+
+.sidebar-turn-item.active {
+  background: var(--md-soft-blue);
+  border-left-color: var(--md-sky-strong);
+}
+
+.sidebar-turn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-turn-num {
+  font-size: var(--font-tiny);
+  font-weight: var(--font-weight-bold);
+}
+
+.sidebar-turn-time {
+  font-size: var(--font-tiny);
+  color: var(--md-slate);
+}
+
+.sidebar-turn-bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sidebar-turn-agent {
+  font-size: var(--font-tiny);
+  color: var(--md-slate);
+}
+
+.sidebar-turn-tools {
+  font-size: var(--font-tiny);
+  color: var(--md-sky-strong);
+}
