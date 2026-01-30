@@ -350,7 +350,56 @@ POST /v1/messages
 
 系统提示中的指导（如 Explore Agent 的 `"Always launch 3+ tools simultaneously"`）是**提示级别的建议**，影响模型的决策倾向，但不是技术层面的触发机制。
 
+### 工具数量与停止决策
+
+#### 谁决定调用几个工具？
+
+**完全由模型决定。** 框架不限制每轮工具数量。一个 response 中可以包含 0~N 个 `tool_use` content blocks，数量取决于模型对当前任务的判断。
+
+日志中实际观测到的分布：
+
+| 每轮工具数 | 出现次数 | 占比 | 典型场景 |
+|-----------|---------|------|---------|
+| 5 | 2 turns | 15% | Explore 首轮，广泛搜索 |
+| 3 | 2 turns | 15% | 补充搜索 |
+| 2 | 5 turns | 38% | 最常见，定向查找 |
+| 1 | 2 turns | 15% | Sisyphus 委托单个子任务 |
+| 0 | 2 turns | 15% | 最终输出，不再需要工具 |
+
+#### finishReason 与工具数量的关系
+
+从日志数据看，两者是 **100% 确定性映射**（13/13 turns 无例外）：
+
+```
+finishReason = "tool-calls"  ↔  工具数量 ≥ 1（必然）
+finishReason = "stop"        ↔  工具数量 = 0（必然）
+```
+
+这不是巧合，而是 Anthropic API 的协议保证：`stop_reason: "tool_use"` 当且仅当 response 中包含 `tool_use` blocks。
+
+#### 模型怎么决定"够了"？
+
+模型基于**信息充分性**决定是否继续调用工具。从日志中 text 部分可以观察到推理过程：
+
+**继续调用**（信息不够）：
+> "Good start! I found X. Let me now read the key files..."
+> "Let me explore the skill directory structure..."
+
+**停止调用**（信息充分）：
+> "Now I have all the information I need. Let me compile the results..."
+
+典型的 Explore Agent 工具调用递减曲线：
+
+```
+Turn 1: glob×4 + grep×1 = 5 tools  → 发现文件（广撒网）
+Turn 2: read×5           = 5 tools  → 读取内容（深入了解）
+Turn 3: bash + read      = 2 tools  → 补充细节（查漏补缺）
+Turn 4: (无工具)          = 0 tools  → 输出 <results>（信息充分，汇总回答）
+```
+
 ### 框架迭代循环
+
+框架本身是**无状态的循环执行器**，不做任何"是否继续"的判断。所有决策权在模型侧：
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -372,17 +421,21 @@ POST /v1/messages
 │     │                 │                            │
 │     ▼                 ▼                            │
 │  完成，返回         4. 提取 tool_use blocks          │
-│  文本结果              │                            │
-│                       ▼                            │
-│                    5. 执行工具（bash/glob/read/...）  │
+│  文本结果           （1~N 个，数量由模型决定）        │
 │                       │                            │
 │                       ▼                            │
-│                    6. 将工具结果追加到 messages        │
+│                    5. 并行执行所有工具                │
+│                    （bash/glob/read/...）            │
+│                       │                            │
+│                       ▼                            │
+│                    6. 将全部工具结果追加到 messages    │
 │                       │                            │
 │                       └──→ 回到步骤 1               │
 │                                                    │
 └────────────────────────────────────────────────────┘
 ```
+
+简而言之：**框架是无脑循环，模型是大脑。** 框架只负责"执行工具、喂回结果、再问一次"，何时调用、调用几个、何时停止，全部由模型在每次 response 中自主决定。
 
 ### XML 标签 vs Tool 调用 对比
 
